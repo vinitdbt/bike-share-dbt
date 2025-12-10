@@ -1,0 +1,2 @@
+warehouse/bikeshare.duckdb filter=lfs diff=lfs merge=lfs -text
+data/bikeshare.csv filter=lfs diff=lfs merge=lfs -text

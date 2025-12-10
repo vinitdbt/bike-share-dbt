@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: stg_rides
+    description: "Cleans and standardizes raw bike share ride data. Handles timestamp parsing, duration calculation, and user/station normalization. This model acts as the entry point for all downstream transformations."
+    columns:
+      - name: trip_duration_seconds
+        description: "Raw trip duration in seconds, directly from source. Used to validate calculated duration fields."
+        tests:
+          - not_null
+          - positive_values
+
+      - name: trip_duration_minutes_calc
+        description: "Trip duration converted to minutes (derived field). Validated to detect anomalies and negative durations."
+        tests:
+          - not_null
+          - positive_values
+
+      - name: start_time
+        description: "Timestamp when the ride started. Converted to proper datetime format."
+        tests:
+          - not_null
+
+      - name: stop_time
+        description: "Timestamp when the ride ended."
+        tests:
+          - not_null
+
+      - name: user_type
+        description: "Type of rider — either Subscriber or Customer."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Subscriber', 'Customer']
+
+      - name: gender_code
+        description: "Gender code as provided by source. Used to derive readable gender labels."
+        tests:
+          - not_null
+
+      - name: start_station_id
+        description: "Identifier of the station where the ride started."
+        tests:
+          - not_null
+
+      - name: end_station_id
+        description: "Identifier of the station where the ride ended."
+        tests:
+          - not_null

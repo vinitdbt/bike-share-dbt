@@ -1,0 +1,123 @@
+version: 2
+
+models:
+
+  - name: dim_stations
+    description: "Station master data used to enrich ride-level facts. Includes station names and geolocations."
+    columns:
+      - name: station_id
+        description: "Primary key for stations."
+        tests:
+          - unique
+          - not_null
+
+      - name: station_name
+        description: "Human-readable station name."
+        tests:
+          - not_null
+
+      - name: latitude
+        description: "Geo latitude of the station."
+        tests:
+          - not_null
+
+      - name: longitude
+        description: "Geo longitude of the station."
+        tests:
+          - not_null
+
+
+  - name: dim_users
+    description: "User dimension created by grouping demographic attributes and generating synthetic user_id keys."
+    columns:
+      - name: user_id
+        description: "Surrogate key for users generated from user attributes."
+        tests:
+          - unique
+          - not_null
+
+      - name: user_type
+        description: "Customer type: Subscriber or Customer."
+        tests:
+          - accepted_values:
+              values: ['Subscriber', 'Customer']
+
+      - name: birth_year
+        description: "Birth year used to compute age."
+        tests:
+          - not_null
+
+      - name: gender_code
+        description: "Original gender code."
+        tests:
+          - not_null
+
+
+  - name: fact_rides
+    description: "Central fact table containing one record per ride. Includes timestamps, user_id, bike_id, start and end stations, and duration metrics."
+    columns:
+      - name: ride_id
+        description: "Surrogate key uniquely identifying each ride."
+        tests:
+          - unique
+          - not_null
+
+      - name: bike_id
+        description: "Bike used for the ride."
+        tests:
+          - not_null
+
+      - name: user_id
+        description: "Foreign key referencing dim_users."
+        tests:
+          - not_null
+
+      - name: trip_duration_minutes
+        description: "Duration of the ride in minutes."
+        tests:
+          - not_null
+          - positive_values
+
+
+  - name: fact_bike_usage
+    description: "Bike-level aggregated metrics such as ride count and total usage time."
+    columns:
+      - name: bike_id
+        description: "Unique identifier for the bike."
+        tests:
+          - not_null
+
+      - name: total_rides
+        description: "Number of rides recorded for the bike."
+        tests:
+          - not_null
+          - positive_values
+
+
+  - name: fact_ride_summary
+    description: "Time-granular summary of rides aggregated by day or month."
+    columns:
+      - name: ride_day
+        description: "Date of the ride."
+        tests:
+          - not_null
+
+      - name: total_rides
+        description: "Total number of rides on the given date."
+        tests:
+          - not_null
+
+
+  - name: fact_station_usage
+    description: "Station-level usage metrics capturing how often each station was used."
+    columns:
+      - name: station_id
+        description: "Foreign key referencing dim_stations."
+        tests:
+          - not_null
+
+      - name: usage_count
+        description: "Number of rides started or ended at this station."
+        tests:
+          - not_null
+          - positive_values

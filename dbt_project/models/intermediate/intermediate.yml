@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: int_rides
+    description: "Enhances staged ride data with standardized fields, demographic attributes, age computation, and data quality flags."
+    columns:
+      - name: bike_id
+        description: "Unique identifier for the bike used in the ride."
+        tests:
+          - not_null
+
+      - name: start_time
+        description: "Ride start timestamp (in cleaned format)."
+        tests:
+          - not_null
+
+      - name: stop_time
+        description: "Ride end timestamp."
+        tests:
+          - not_null
+
+      - name: trip_duration_minutes_calc
+        description: "Normalized trip duration in minutes. Validated against the raw duration."
+        tests:
+          - not_null
+          - positive_values
+
+      - name: age
+        description: "Computed age of the rider based on birth_year using the compute_age macro."
+        tests:
+          - not_null
+
+      - name: age_group
+        description: "Age category bucketed for demographic analysis (18–30, 30–45, etc.)."
+        tests:
+          - not_null
